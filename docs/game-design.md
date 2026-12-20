@@ -1,6 +1,6 @@
 # Wordtime | Game design document
 
-**Version 0.3 · Pre-production · First playable**
+**Version 0.5 · Survival prototype · First playable**
 
 Keep a steam engine alive by making words. Each tick burns fuel and replaces one of six letters. A player who spots the incoming letter can begin a word on one side of a tick and finish it on the other for double steam.
 
@@ -20,7 +20,7 @@ The rules below describe the agreed direction. All numerical balance values are 
 1. **Inspect.** Start with six unique dies, two visible upcoming letters, a full main tank and an empty bonus tank. The machine waits for the first successful submission. That word scores normally and starts the engine.
 2. **Stamp.** Tap or type any available letter in any order. Each press stamps a glass copy onto the tray. The original die springs back immediately. Six distinct dies can spell many more than six letters. For example, S T A R E L can spell RESTLESS.
 3. **Feed.** Tap the furnace or press Enter. An eligible word falls into the fire, adds points and generates the same amount of steam. Clear the tray for the next word. The wheel remains available throughout.
-4. **Tick.** Spend 10 steam, retire the oldest die at a fixed exit, advance the wheel 60 degrees and load the next die. Advance the two-letter preview. Each new die lasts six ticks. Steam drains only on ticks.
+4. **Tick.** Spend 8 steam, retire the oldest die at a fixed exit, advance the wheel 60 degrees and load the next die. Advance the two-letter preview. Each new die lasts six ticks. Steam drains only on ticks.
 5. **Revolve.** Every sixth tick, the revolution hand trips a release valve. Resolve bonus rewards, vent the unfinished portion and start a new revolution. Main pressure carries across the boundary.
 6. **Accelerate.** Score thresholds shorten the interval between ticks. There is no separate deadline or missed-quota penalty. End the run when main steam reaches zero. Show the final score and offer a restart.
 
@@ -46,7 +46,7 @@ Invalid and repeated submissions cost no extra steam. The engine continues ticki
 
 ### Grace and Overdrive
 
-A tick starts a **1.5-second grace period** only if the departing die has a copy on the tray. All copies already stamped remain usable. The die itself is gone, so no further copies can be made. Other active dies, including the newly arrived one, are immediately available.
+A tick starts a **4-second grace period** only if the departing die has a copy on the tray. All copies already stamped remain usable. The die itself is gone, so no further copies can be made. Other active dies, including the newly arrived one, are immediately available.
 
 | Before the tick | Exchange | Player action | Result |
 | --- | --- | --- | --- |
@@ -90,27 +90,27 @@ The 3–6 curve is the starting baseline. The 7–9 extensions are proposed. Dec
 
 ### Two tanks, one award
 
-- **Main tank.** Start at 100, cap at 100. All points count even when pressure is full. An active engine with no further words lasts ten opening ticks, or 60 seconds at the initial speed.
+- **Main tank.** Start at 100, cap at 100. All points count even when pressure is full. An active engine with no further words lasts thirteen opening ticks, or 130 seconds at the initial speed.
 - **Bonus tank.** Independently credit the entire award. Bank one reward for every 60 steam produced during a revolution. Carry the remainder toward another fill within that revolution. Release banked rewards at the sixth tick. For the first playable, count and visibly acknowledge rewards while their effects remain deferred.
 
-For example, with 95 main steam and 50 bonus steam, an 80-point word brings main steam to 100, banks two rewards and leaves 10 in the bonus tube. At release the spare 10 vents. A full revolution consumes 60 steam, so sustaining the engine on average also earns one reward per revolution. Test whether that feels special enough.
+For example, with 95 main steam and 50 bonus steam, an 80-point word brings main steam to 100, banks two rewards and leaves 10 in the bonus tube. At release the spare 10 vents. A full revolution costs 48 steam. Earning a star takes 12 more steam than breaking even.
 
 ## Difficulty and word supply
 
-Start with a six-second tick and a 36-second revolution. Test acceleration on its own before changing vocabulary difficulty. The following curve is **proposed**. Score drives speed, so a big word buys steam and can also bring the next acceleration forward.
+Start with a ten-second tick and a 60-second revolution. The first playtest showed that even one error could cost a whole tick. The revised curve allows a slower opening and keeps the full four-second grace window at every level. Score drives speed, so a big word buys steam and can also bring the next acceleration forward.
 
 | Level | Score reached | Seconds per tick | Seconds per revolution at this speed |
 | ---: | ---: | ---: | ---: |
-| 1 | 0 | 6 | 36 |
-| 2 | 150 | 5 | 30 |
-| 3 | 300 | 4 | 24 |
-| 4 | 450 | 3.5 | 21 |
-| 5 | 600 | 3 | 18 |
-| 6 | 750 | 2.5 | 15 |
-| 7 | 900 | 2 | 12 |
-| 8 | 1,050 | 1.75 | 10.5 |
-| 9 | 1,200 | 1.5 | 9 |
-| 10 | 1,350 | 1.25 | 7.5 |
+| 1 | 0 | 10 | 60 |
+| 2 | 150 | 9 | 54 |
+| 3 | 300 | 8 | 48 |
+| 4 | 450 | 7.5 | 45 |
+| 5 | 600 | 7 | 42 |
+| 6 | 750 | 6.5 | 39 |
+| 7 | 900 | 6 | 36 |
+| 8 | 1,050 | 5.5 | 33 |
+| 9 | 1,200 | 5 | 30 |
+| 10 | 1,350 | 4.5 | 27 |
 
 ### Keep the wheel playable
 
@@ -156,7 +156,7 @@ Use this image as the visual target for materials, lighting and composition. The
 
 ## First playable
 
-Build one complete arcade run with responsive touch and keyboard controls, word validation, preview, pressure, cooldowns, acceleration, grace, Overdrive, bonus counting, game over and restart. Prioritize a readable exchange and responsive stamping before elaborate effects. No framework has been chosen.
+Build one complete arcade run with responsive touch and keyboard controls, word validation, preview, pressure, cooldowns, acceleration, grace, Overdrive, bonus counting, game over and restart. Prioritize a readable exchange and responsive stamping before elaborate effects. The browser build uses TypeScript, PixiJS, GSAP and Web Audio with Blender-rendered components.
 
 ### Playtest plan
 
@@ -170,10 +170,20 @@ Build one complete arcade run with responsive touch and keyboard controls, word 
 | Cross two bonus thresholds with one word | Verify the 95/50 example above and release at the sixth tick. |
 | Play repeated runs on touch and keyboard | Compare survival time, words per tick, longest words, bonus frequency, stalled wheels and deaths during input. Tune toward rhythmic early play and a demanding two-to-three-minute run. |
 
+## Current playtest choices
+
+These defaults make the first build playable and can change after testing.
+
+- The tray holds 12 balls. Ten, eleven and twelve balls use ×18, ×22 and ×26. A full tray has no additional award. Three spelled letters suffice, so Qu plus A counts at ×1 if the dictionary accepts it. Q stamps Qu and an immediately following typed U is absorbed.
+- New speed applies to the next interval. Grace lasts four seconds. Removing the final expired copy levels the tray.
+- Rejected words remain editable. Eligible words preview the points on the furnace. The score and steam award always match, including Overdrive.
+- The first wheel and P, N preview match the visual study. The generator uses a frequent-word subset and checks the next two exchanges. It favors fresh choices, with a minimum of six when available. A player can still exhaust those options before the committed preview arrives.
+- Each complete bonus fill awards a star. The sixth tick reports the release and vents any remaining charge. Active power-ups are deferred.
+
 ## Open decisions
 
 - **Length.** Choose a 10–15 ball limit and multipliers beyond nine. Decide whether a full tray earns an extra award. Resolve whether Qu + A qualifies as three letters and how to score two balls. Define keyboard handling for Qu.
-- **Transitions.** Decide whether deleting the last expired copy stabilizes the tray. At intervals of 1.5 seconds or less, define how a second exchange affects grace and Overdrive. Decide when a speed change takes effect within a tick.
+- **Transitions.** Test whether the four-second tilt gives enough time to recover or complete Overdrive on touch screens.
 - **Rejections.** Decide whether rejected balls return for editing or fall away. Test the readability of repeat feedback and whether to show a numeric score preview alongside the fire.
 - **Generation.** Choose licensed word lists, tune familiarity and decide how to handle a fully exhausted wheel without breaking the promised preview.
 - **Physical layout.** Align the chute and retiring socket with the 60-degree motion. The reference places the exit at upper left and the chute at upper right. Test a short mechanical transfer path so the replacement reads clearly.
