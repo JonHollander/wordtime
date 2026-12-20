@@ -3,3 +3,5 @@ dist/
 art/bakes/
 *.blend[1-9]
 test-results/
+src/words.txt
+.wrangler/

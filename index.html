@@ -8,26 +8,16 @@
     />
     <meta name="theme-color" content="#100e0e" />
     <link rel="icon" href="data:," />
-    <title>Wordtime · Machine Study</title>
+    <title>Wordtime · Steam Arcade</title>
   </head>
   <body>
     <main>
       <div id="machine"><span>Winding the clock…</span></div>
-      <nav aria-label="Machine controls">
-        <button id="play" title="Run or pause the six-second cycle (Space)">
-          <svg viewBox="0 0 24 24">
-            <path id="playIcon" d="M6 4L20 12L6 20Z" /></svg
-          ><span>Run</span>
-        </button>
-        <button id="step" title="Advance one tick (Right arrow)">
-          <svg viewBox="0 0 24 24"><path d="M5 5L16 12L5 19Z M19 5V19" /></svg
-          >Tick
-        </button>
-        <button id="reset" title="Restore CAT">
-          <svg viewBox="0 0 24 24">
-            <path d="M4 11A8 8 0 1 1 6 18M4 4V11H11" /></svg
-          >Reset
-        </button>
+      <div id="hint"></div>
+      <div id="status" aria-live="polite"></div>
+      <nav aria-label="Game controls">
+        <span id="level"></span><span id="rewards" title="Bonus fills"></span>
+        <button id="help">Ⅱ &nbsp; Guide</button>
         <button id="sound" aria-label="Enable sound" title="Sound">
           <svg viewBox="0 0 24 24">
             <path d="M3 9H7L12 5V19L7 15H3Z" />
@@ -36,6 +26,44 @@
         </button>
       </nav>
     </main>
+    <dialog id="panel">
+      <div id="guide">
+        <h1>How to play</h1>
+        <p>
+          Tap the ivory keys in any order. Use each as often as you like. Try
+          <b>CAT</b> to start.
+        </p>
+        <p>
+          Tap the fire or press Enter to feed a word of 3+ letters. Swipe the
+          tray or press Backspace to erase one ball. Type Q for Qu.
+        </p>
+        <p>
+          Each tick costs <span id="cost"></span> steam. Earn it back with
+          words. Longer words and rare letters score more. A word rests for six
+          ticks.
+        </p>
+        <p>
+          Watch the cracked key. Stamp it before it breaks, then add the
+          incoming letter and submit within <span id="window"></span> seconds
+          for <b>double points</b>.
+        </p>
+        <p>
+          Each 60 steam earned in a revolution banks a star. Stars are
+          collectibles for now.
+        </p>
+        <details>
+          <summary>Dictionary credits</summary>
+          <pre id="licenses"></pre>
+        </details>
+      </div>
+      <div id="results" hidden>
+        <h1>Out of steam</h1>
+        <strong id="final"></strong>
+        <p id="stats"></p>
+      </div>
+      <button id="resume">Continue</button
+      ><button id="replay">Play again</button>
+    </dialog>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
