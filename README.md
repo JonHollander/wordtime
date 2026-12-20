@@ -10,7 +10,7 @@ Keep a clockwork engine running by feeding words to its furnace. Six reusable le
 
 ## Play a run
 
-Use Node 22.12+ and run `npm ci` then `npm run dev`. Sound is opt-in. The clock waits for the first accepted word.
+Use Node 24.22.3 and run `npm ci` then `npm run dev`. Sound is opt-in. The clock waits for the first accepted word.
 
 1. Tap or type **CAT**. Use any key as often as you like. Tap the furnace or press Enter to score five points and start the wheel.
 2. Try **CATS**, or stage **CA** and watch the cracking C. As P arrives, add **PE** and submit **CAPE** within four seconds. The blue Overdrive burst is worth 32 points.
@@ -32,3 +32,7 @@ The Blender Python scene generator is the source for repeatable bakes. **Save ma
 - `npm run build` checks types and builds the static site in dist.
 - `npm run portable` adds a self-contained dist/wordtime.html. Run it after the normal build.
 - `npm test` checks game rules and 3,000 exchanges, then runs Playwright against the dev server. Set FULL=1 to also test the 130-second idle loss and replay. Set URL to test a different server. Set CHROME to your Chromium binary or install Playwright Chromium. Screenshots land in test-results.
+
+## Cloudflare Workers
+
+The production trigger watches `main` at the repository root. It runs `npm run build` and then `npx wrangler deploy`. Wrangler serves the generated `dist` directory as static assets. No server entry point or secrets are required. To check the configuration locally, run `npm run build` followed by `npx wrangler deploy --dry-run`.
