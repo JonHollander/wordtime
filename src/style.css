@@ -1,0 +1,80 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #100e0e;
+  color: #fae3b4;
+  display: grid;
+  place-items: center;
+  height: 100dvh;
+  overflow: hidden;
+}
+body:before {
+  content: "";
+  position: fixed;
+  inset: -5%;
+  background:
+    linear-gradient(#0008, #090704aa),
+    url("./bakes/cabinet.webp") center/cover;
+  filter: blur(34px);
+  z-index: -1;
+}
+main {
+  width: min(100vw, (100dvh - 48px - env(safe-area-inset-bottom)) / 1.64);
+  box-shadow: 0 0 60px #000c;
+  margin-bottom: env(safe-area-inset-bottom);
+}
+#machine {
+  aspect-ratio: 1000/1640;
+  background: #17130e;
+  display: grid;
+  place-items: center;
+}
+canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  user-select: none;
+}
+nav {
+  display: flex;
+  height: 48px;
+  background: linear-gradient(#38312b, #141516 44%, #1f1b17);
+  border: 1px solid #755332;
+}
+button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  flex: 1;
+  background: none;
+  border: 0;
+  border-right: 1px solid #81623d66;
+  color: #edcb94;
+  text-transform: uppercase;
+  font:
+    600 clamp(9px, 2.7vw, 12px) Georgia,
+    serif;
+  letter-spacing: 1.5px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button:hover,
+button:active {
+  color: white;
+  background: #ffbd5022;
+}
+#sound {
+  flex: 0.55;
+}
+svg {
+  width: 19px;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  fill: none;
+}

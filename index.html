@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#100e0e" />
+    <link rel="icon" href="data:," />
+    <title>Wordtime · Machine Study</title>
+  </head>
+  <body>
+    <main>
+      <div id="machine"><span>Winding the clock…</span></div>
+      <nav aria-label="Machine controls">
+        <button id="play" title="Run or pause the six-second cycle (Space)">
+          <svg viewBox="0 0 24 24">
+            <path id="playIcon" d="M6 4L20 12L6 20Z" /></svg
+          ><span>Run</span>
+        </button>
+        <button id="step" title="Advance one tick (Right arrow)">
+          <svg viewBox="0 0 24 24"><path d="M5 5L16 12L5 19Z M19 5V19" /></svg
+          >Tick
+        </button>
+        <button id="reset" title="Restore CAT">
+          <svg viewBox="0 0 24 24">
+            <path d="M4 11A8 8 0 1 1 6 18M4 4V11H11" /></svg
+          >Reset
+        </button>
+        <button id="sound" aria-label="Enable sound" title="Sound">
+          <svg viewBox="0 0 24 24">
+            <path d="M3 9H7L12 5V19L7 15H3Z" />
+            <path id="wave" d="M16 10L21 15M16 15L21 10" />
+          </svg>
+        </button>
+      </nav>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
