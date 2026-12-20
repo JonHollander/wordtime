@@ -1,6 +1,6 @@
 # Wordtime | Game design document
 
-**Version 0.3 · Pre-production · First playable**
+**Version 0.4 · Survival prototype · First playable**
 
 Keep a steam engine alive by making words. Each tick burns fuel and replaces one of six letters. A player who spots the incoming letter can begin a word on one side of a tick and finish it on the other for double steam.
 
@@ -156,7 +156,7 @@ Use this image as the visual target for materials, lighting and composition. The
 
 ## First playable
 
-Build one complete arcade run with responsive touch and keyboard controls, word validation, preview, pressure, cooldowns, acceleration, grace, Overdrive, bonus counting, game over and restart. Prioritize a readable exchange and responsive stamping before elaborate effects. No framework has been chosen.
+Build one complete arcade run with responsive touch and keyboard controls, word validation, preview, pressure, cooldowns, acceleration, grace, Overdrive, bonus counting, game over and restart. Prioritize a readable exchange and responsive stamping before elaborate effects. The browser build uses TypeScript, PixiJS, GSAP and Web Audio with Blender-rendered components.
 
 ### Playtest plan
 
@@ -169,6 +169,16 @@ Build one complete arcade run with responsive touch and keyboard controls, word 
 | Try the CAPE transition | Award 32 once during grace. Ordinary completions stay at normal value. Late words drop. |
 | Cross two bonus thresholds with one word | Verify the 95/50 example above and release at the sixth tick. |
 | Play repeated runs on touch and keyboard | Compare survival time, words per tick, longest words, bonus frequency, stalled wheels and deaths during input. Tune toward rhythmic early play and a demanding two-to-three-minute run. |
+
+## Current playtest choices
+
+These defaults make the first build playable and can change after testing.
+
+- The tray holds 12 balls. Ten, eleven and twelve balls use ×18, ×22 and ×26. A full tray has no additional award. Three spelled letters suffice, so Qu plus A counts at ×1 if the dictionary accepts it. Q stamps Qu and an immediately following typed U is absorbed.
+- New speed applies to the next interval. Grace ends at 1.5 seconds or the next tick, whichever comes first. Removing the final expired copy levels the tray.
+- Rejected words remain editable. Eligible words preview the points on the furnace. The score and steam award always match, including Overdrive.
+- The first wheel and P, N preview match the visual study. The generator uses a frequent-word subset and checks the next two exchanges. It favors fresh choices, with a minimum of six when available. A player can still exhaust those options before the committed preview arrives.
+- Each complete bonus fill awards a star. The sixth tick reports the release and vents any remaining charge. Active power-ups are deferred.
 
 ## Open decisions
 

@@ -2,22 +2,26 @@
 
 Keep a clockwork engine running by feeding words to its furnace. Six reusable letters rotate through the machine. Every tick costs steam and changes what you can spell.
 
-**Machine prototype** · Mobile-first browser game · Touch and keyboard
+**Survival prototype** · Mobile-first browser game · Touch and keyboard
 
 [Read the game design document](docs/game-design.md) · [View the full-resolution visual target](docs/art/wordtime-expiration.png)
 
 <img src="docs/art/wordtime-expiration.png" width="360" alt="The C die fractures while the glass letters CAT tip toward the furnace.">
 
-## Try the machine
+## Play a run
 
-Use Node 22.12+ and run `npm ci` then `npm run dev`. The demo starts paused with CAT staged, matching the visual target. Sound is opt-in.
+Use Node 22.12+ and run `npm ci` then `npm run dev`. Sound is opt-in. The clock waits for the first accepted word.
 
-- **Tick** or Right Arrow fractures C, advances the wheel and tips the tray. Feed CAT before it spills, or let it fall.
-- **Reset** restores the reference state. Backspace once, tick, then quickly type PE and press Enter to see CAPE burn blue.
-- Tap a key or type its letter to stamp glass. Swipe horizontally on the tray or use Backspace to remove the last ball. Tap the fire or press Enter to submit.
-- **Run** or Space toggles six-second exchanges. Feeding the furnace also starts the cycle. Pausing stops the next exchange clock. An exchange already in progress finishes.
+1. Tap or type **CAT**. Use any key as often as you like. Tap the furnace or press Enter to score five points and start the wheel.
+2. Try **CATS**, or stage **CA** and watch the cracking C. As P arrives, add **PE** and submit **CAPE** before the tray tips out. The blue Overdrive burst is worth 32 points.
+3. Keep pressure above zero. The brass arc measures time to the next tick. The red pointer advances toward the bonus release at twelve. Each 60 steam earned during a revolution banks a star. Stars are counted for now.
+4. Swipe across the tray or press Backspace to erase one ball. The Guide button or Space pauses the game. Esc closes the guide.
 
-This study isolates the machinery. It accepts any nonempty sequence of up to 12 balls, cycles a scripted alphabet and uses five points per ball to exercise the displays. The clock keeps running at empty pressure. Vocabulary, progression, survival and bonus rewards belong to the gameplay prototype.
+The opening letters and the first two incoming dies are fixed for practice. Later exchanges vary. Every 150 points advances a speed level up to level ten. At zero pressure, choose Play again.
+
+## Vocabulary
+
+The offline word list comes from an-array-of-english-words. The generator uses a narrower set derived from popular-english-words. See [dictionary notices](docs/dictionary-license.txt). Run `node scripts/words.mjs` to refresh the local word data. Development, build, portable export and tests do this automatically.
 
 ## Assets and builds
 
@@ -27,4 +31,4 @@ The Blender Python scene generator is the source for repeatable bakes. **Save ma
 
 - `npm run build` checks types and builds the static site in dist.
 - `npm run portable` adds a self-contained dist/wordtime.html. Run it after the normal build.
-- `npm test` runs Playwright against the dev server. Set URL to test a different server. Set CHROME to your Chromium binary or install Playwright Chromium. Screenshots land in test-results.
+- `npm test` checks game rules and 3,000 exchanges, then runs Playwright against the dev server. Set FULL=1 to also test the one-minute idle loss and replay. Set URL to test a different server. Set CHROME to your Chromium binary or install Playwright Chromium. Screenshots land in test-results.

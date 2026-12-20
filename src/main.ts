@@ -1,5 +1,12 @@
 /// <reference types="vite/client" />
 import "./style.css";
+import { Run, Lexicon, spelling } from "./game";
+import words from "./words.txt?raw";
+import licenses from "../docs/dictionary-license.txt?raw";
+document.getElementById("licenses")!.textContent = licenses;
+const lexicon = new Lexicon(words);
+let game = new Run(lexicon);
+
 import {
   Application,
   Assets,
@@ -197,15 +204,44 @@ const glints = [
 const tray = group(stage, 500, 1220);
 sprite(tray, textures.tray, 0, 0);
 const reflect = light(tray, 0, 52, 720, 160, 0xff6c10);
-const sample = "ATRESCPNLOIUDGBYHFMKJVWX";
-let letters = "",
-  index = 0,
-  score = 1240,
-  steam = 70,
-  charge = 30,
+let letters = game.wheel,
   running = false,
   elapsed = 0,
   sound = false;
+let paused = false,
+  pendingU = false,
+  messageTime = 0,
+  potential = 0;
+const dice = () => balls.map((b) => b.char).join("");
+const dialog = el("panel") as HTMLDialogElement;
+function notice(message: string, seconds = 1.3) {
+  el("status").textContent = message;
+  messageTime = seconds;
+}
+function feedback() {
+  const dies = dice();
+  const { award, wait, overdrive } = game.evaluate(dies, grace ? expired : "");
+  potential = award;
+  el("hint").textContent = balls.length
+    ? ""
+    : game.count
+      ? ""
+      : "Tap letters to make a word";
+  el("status").textContent = game.over
+    ? "Out of steam"
+    : wait
+      ? "Played · " + wait + " ticks left"
+      : award
+        ? (overdrive ? "Overdrive ×2" : "Feed") + "  +" + award
+        : balls.length
+          ? "Swipe tray to erase"
+          : game.count
+            ? ""
+            : "Tap fire to submit";
+  el("status").classList.toggle("ready", !!award);
+  el("level").textContent = "Lv " + game.level;
+  el("rewards").textContent = "✦ " + (game.released + game.bank);
+}
 let shift = 0,
   grace = 0,
   expired = "",
@@ -227,7 +263,14 @@ function makeBall(char: string) {
   const fault = sprite(node, crack, 0, 0, 130, 130);
   fault.tint = 0xff9e26;
   fault.alpha = 0;
-  text(node, char, 0, -3, 97, 0xffedc7);
+  text(
+    node,
+    char === "Q" ? "Qu" : char,
+    0,
+    -3,
+    char === "Q" ? 65 : 97,
+    0xffedc7,
+  );
   return { node, char, fault };
 }
 function arrange(animated = true) {
@@ -244,6 +287,7 @@ function arrange(animated = true) {
   });
 }
 function stamp(char: string, animate = true) {
+  if (paused || game.over) return;
   const die = keys[letters.indexOf(char)];
   if (!die || balls.length >= 12) return;
   const ball = makeBall(char);
@@ -262,6 +306,7 @@ function stamp(char: string, animate = true) {
   describe();
 }
 function removeBall() {
+  pendingU = false;
   const ball = balls.pop();
   if (!ball) return;
   gsap.killTweensOf(ball.node);
@@ -296,7 +341,7 @@ function drop(feed: boolean) {
   describe();
 }
 function updateMeters(animate = true) {
-  const str = String(score % 1000000).padStart(6, "0");
+  const str = String(game.score % 1000000).padStart(6, "0");
   digits.forEach((d, i) => {
     if (d.text !== str[i] && animate)
       gsap.fromTo(
@@ -307,29 +352,56 @@ function updateMeters(animate = true) {
     d.text = str[i];
   });
   gsap.to(needle, {
-    rotation: (0.775 + (1.45 * steam) / 100) * Math.PI,
+    rotation: (0.775 + (1.45 * game.steam) / 100) * Math.PI,
     duration: animate ? 0.6 : 0,
     ease: "elastic.out(1,.55)",
     overwrite: true,
   });
   gsap.to(bonus, {
-    width: charge * 10,
+    width: game.charge * 10,
     duration: animate ? 0.36 : 0,
     overwrite: true,
   });
 }
 function feed() {
-  if (!balls.length) return;
-  blue = !!grace && balls.some((b) => b.char === entered);
-  const points = balls.length * 5 * (blue ? 2 : 1);
-  score += points;
-  steam = Math.min(100, steam + points);
-  charge = (charge + points) % 60;
+  pendingU = false;
+  if (paused || game.over || !balls.length) return;
+  const { word, award, overdrive, wait } = game.submit(
+    dice(),
+    grace ? expired : "",
+  );
+  if (!award) {
+    chime("wind");
+    if (wait) {
+      for (const { node } of balls)
+        gsap.fromTo(
+          node,
+          { y: 32 },
+          {
+            y: 38 - 67 * node.scale.x,
+            ease: "bounce.out",
+            duration: 0.37,
+            overwrite: "auto",
+          },
+        );
+    } else {
+      gsap.fromTo(
+        tray,
+        { x: 488 },
+        { x: 500, duration: 0.06, repeat: 4, yoyo: true, overwrite: "auto" },
+      );
+      notice(word.length < 3 ? "Three letters minimum" : "Word not found");
+    }
+    return;
+  }
+  blue = overdrive;
   burst = 1;
   chime("burn");
   drop(true);
   updateMeters();
-  if (!running) play(true);
+  running = true;
+  describe();
+  notice((blue ? "Overdrive · " : "") + word + "  +" + award);
 }
 function shatter(x: number, y: number) {
   for (let i = 0; i < 32; i++) {
@@ -349,33 +421,47 @@ function shatter(x: number, y: number) {
     });
   }
 }
+function face(key: ReturnType<typeof die>, code: string) {
+  key.letter.text = code === "Q" ? "Qu" : code;
+  key.letter.scale.set(code === "Q" ? 0.66 : 1);
+}
 function queueLetters() {
-  queue.forEach(
-    (q, i) => (q.letter.text = sample[(index + i) % sample.length]),
-  );
+  queue.forEach((q, i) => face(q, game.preview[i]));
 }
 function tick() {
-  if (shift || grace) return;
-  elapsed = 0;
+  if (grace) drop(false);
   shift = 0.82;
   const outgoing = keys[5];
   expired = letters[5];
-  entered = sample[index];
-  index = (index + 1) % sample.length;
+  entered = game.preview[0];
+  const released = game.advance();
+  if (game.over) {
+    shift = 0;
+    running = false;
+    updateMeters();
+    describe();
+    el("final").textContent = game.score + " points";
+    el("stats").textContent =
+      game.count +
+      (game.count === 1 ? " word" : " words") +
+      " · " +
+      game.overdrives +
+      (game.overdrives === 1 ? " Overdrive" : " Overdrives") +
+      " · " +
+      game.tick +
+      " ticks";
+    el("replay").textContent = "Play again";
+    openPanel(true);
+    return;
+  }
   if (balls.some((b) => b.char === expired)) {
-    grace = 1.5;
-    gsap.to(tray, {
-      rotation: 0.24,
-      duration: 1.5,
-      ease: "power1.inOut",
-      overwrite: true,
-    });
+    grace = Math.min(1.5, game.interval);
     balls.forEach((b) => (b.fault.alpha = b.char === expired ? 1 : 0));
   }
   chime("break");
   shatter(249, 459);
   gsap.to(outgoing.node, { alpha: 0, duration: 0.25, delay: 0.15 });
-  letters = entered + letters.slice(0, 5);
+  letters = game.wheel;
   keys.unshift(keys.pop()!);
   const start = wheel.rotation;
   gsap.to(wheel, {
@@ -386,11 +472,11 @@ function tick() {
   });
   gsap.delayedCall(0.45, () => {
     chime("tick");
-    outgoing.letter.text = entered;
+    face(outgoing, entered);
     queueLetters();
     gsap.fromTo(outgoing.node, { alpha: 0 }, { alpha: 1, duration: 0.2 });
     const traveling = die(stage, 846, 167, 0.53);
-    traveling.letter.text = entered;
+    face(traveling, entered);
     traveling.shade.alpha = traveling.ember.alpha = traveling.fault.alpha = 0;
     gsap.to(traveling.node, {
       x: 500,
@@ -399,28 +485,36 @@ function tick() {
       onComplete: () => traveling.node.destroy({ children: true }),
     });
   });
-  steam = Math.max(0, steam - 10);
   gsap.to(revolution, {
     rotation: revolution.rotation + tau / 6,
     duration: 0.36,
     delay: 0.22,
   });
-  if (index % 6 === 0) charge = 0;
   updateMeters();
   describe();
+  if (released) notice("Bonus released ×" + released);
 }
-function play(on: boolean) {
-  running = on;
-  el("playIcon").setAttribute(
-    "d",
-    running ? "M8 5V19M16 5V19" : "M6 4L20 12L6 20Z",
-  );
-  el("play").querySelector("span")!.textContent = running ? "Pause" : "Run";
-  describe();
+function openPanel(over = false) {
+  paused = true;
+  el("results").hidden = !over;
+  el("guide").hidden = over;
+  el("resume").hidden = over;
+  el("replay").hidden = !game.count;
+  if (!over) el("replay").textContent = "Restart";
+  dialog.showModal();
+}
+function resume() {
+  if (game.over) return;
+  dialog.close();
+  paused = false;
 }
 function describe() {
+  messageTime = 0;
+  feedback();
+  host.dataset.score = String(game.score);
+  host.dataset.steam = String(game.steam);
   host.dataset.letters = letters;
-  host.dataset.word = balls.map((b) => b.char).join("");
+  host.dataset.word = spelling(dice());
   host.dataset.running = String(running);
   app.canvas.setAttribute(
     "aria-label",
@@ -432,30 +526,27 @@ function describe() {
   );
 }
 function reset() {
-  if (shift) {
-    gsap.delayedCall(shift + 0.05, reset);
-    return;
-  }
+  dialog.close();
+  paused = false;
+  running = false;
+  pendingU = false;
   while (balls.length) removeBall();
+  game = new Run(lexicon);
   revolution.rotation = Math.PI;
   wheel.rotation = 0;
   elapsed = 0;
-  index = 6;
-  score = 1240;
-  charge = 30;
-  steam = 70;
+  shift = 0;
   burst = 0;
-  letters = sample.slice(0, 6);
+  letters = game.wheel;
   keys.forEach((key, i) => {
     const a = (i * tau) / 6 - Math.PI / 2;
     key.node.position.set(274 * Math.cos(a), 274 * Math.sin(a));
-    key.letter.text = letters[i];
+    face(key, letters[i]);
   });
   queueLetters();
   updateMeters(false);
   stabilize();
-  for (const char of "CAT") stamp(char, false);
-  play(false);
+  describe();
 }
 document
   .querySelectorAll("button")
@@ -470,9 +561,21 @@ el("sound").onclick = () => {
   el("sound").setAttribute("aria-label", sound ? "Mute sound" : "Enable sound");
   if (sound) chime("stamp");
 };
-el("play").onclick = () => play(!running);
-el("step").onclick = tick;
-el("reset").onclick = reset;
+el("help").onclick = () => openPanel();
+el("resume").onclick = resume;
+el("replay").onclick = () => {
+  if (shift) {
+    el("replay").setAttribute("disabled", "");
+    gsap.delayedCall(0.85, () => {
+      el("replay").removeAttribute("disabled");
+      reset();
+    });
+  } else reset();
+};
+dialog.oncancel = (e) => {
+  e.preventDefault();
+  resume();
+};
 window.addEventListener("keydown", (e) => {
   if (
     e.target instanceof HTMLButtonElement &&
@@ -480,17 +583,21 @@ window.addEventListener("keydown", (e) => {
     e.target.matches(":focus-visible")
   )
     return;
-  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  if (paused || game.over || e.altKey || e.ctrlKey || e.metaKey) return;
   if (e.key === "Enter") feed();
   else if (e.key === "Backspace") removeBall();
-  else if (e.key === " ") play(!running);
-  else if (e.key === "ArrowRight") tick();
-  else if (/^[a-z]$/i.test(e.key)) stamp(e.key.toUpperCase());
-  else return;
+  else if (e.key === " " || e.key === "Escape") openPanel();
+  else if (/^[a-z]$/i.test(e.key)) {
+    const c = e.key.toUpperCase();
+    if (!(pendingU && c === "U")) stamp(c);
+    pendingU = c === "Q" && letters.includes("Q");
+  } else return;
   e.preventDefault();
 });
 let swipe: number | null = null;
 app.canvas.onpointerdown = (e) => {
+  if (paused || game.over) return;
+  pendingU = false;
   const rect = app.canvas.getBoundingClientRect();
   const x = ((e.clientX - rect.left) * 1000) / rect.width,
     y = ((e.clientY - rect.top) * 1640) / rect.height;
@@ -502,8 +609,16 @@ app.canvas.onpointerdown = (e) => {
     swipe = e.clientX;
     return;
   }
+  if (shift > 0.37 && Math.hypot(x - 846, y - 167) < 70) {
+    stamp(entered);
+    return;
+  }
   for (const [i, key] of keys.entries()) {
-    const pt = key.node.getGlobalPosition();
+    // During the transfer, accept the incoming die at its destination.
+    const pt =
+      i === 0 && shift > 0.37
+        ? { x: 500, y: 328 }
+        : key.node.getGlobalPosition();
     if (Math.hypot(x - pt.x, y - pt.y) < 108) {
       stamp(letters[i]);
       break;
@@ -511,28 +626,43 @@ app.canvas.onpointerdown = (e) => {
   }
 };
 app.canvas.onpointerup = (e) => {
-  if (swipe !== null && Math.abs(e.clientX - swipe) > 18) removeBall();
+  if (
+    !paused &&
+    !game.over &&
+    swipe !== null &&
+    Math.abs(e.clientX - swipe) > 18
+  )
+    removeBall();
   swipe = null;
 };
 app.canvas.onpointercancel = () => (swipe = null);
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden) play(false);
+  if (document.hidden && running && !paused) openPanel();
 });
 app.ticker.add((t) => {
+  if (paused) return;
   const dt = Math.min(0.5, t.elapsedMS / 1000);
   time += dt;
-  if (running) {
-    const prev = elapsed;
-    elapsed += dt;
-    if (Math.floor(prev) !== Math.floor(elapsed)) chime("wind");
-    if (elapsed >= 6) tick();
+  if (messageTime > 0) {
+    messageTime -= dt;
+    if (messageTime <= 0) feedback();
   }
   shift = Math.max(0, shift - dt);
   if (grace > 0) {
     grace = Math.max(0, grace - dt);
+    tray.rotation = 0.24 * (1 - grace / Math.min(1.5, game.interval));
     if (!grace) {
       chime("break");
       drop(false);
+    }
+  }
+  if (running) {
+    const prev = elapsed;
+    elapsed += dt;
+    if (Math.floor(prev) !== Math.floor(elapsed)) chime("wind");
+    if (elapsed >= game.interval) {
+      elapsed -= game.interval;
+      tick();
     }
   }
   vapor.forEach((v, i) => {
@@ -546,7 +676,7 @@ app.ticker.add((t) => {
   glints.forEach(
     (o, i) => (o.alpha = 0.34 + 0.45 * Math.sin(time * 1.5 + i) ** 6),
   );
-  const tension = Math.max(0, elapsed - 5);
+  const tension = Math.max(0, 1 - (game.interval - elapsed));
   wheel.x = 500 + tension * Math.sin(time * 93) * 3;
   keys.forEach(({ node, shade, ember, fault }, i) => {
     node.rotation = -wheel.rotation;
@@ -564,11 +694,14 @@ app.ticker.add((t) => {
       602,
       385,
       -Math.PI / 2,
-      -Math.PI / 2 + Math.max(0.001, (elapsed / 6) * tau),
+      -Math.PI / 2 + Math.max(0.001, (elapsed / game.interval) * tau),
     )
     .stroke({ color: 0xffc25d, width: 6 });
   burst = Math.max(0, burst - dt * 0.97);
-  const heat = 0.26 + Math.min(1, balls.length / 6) + burst * 1.7;
+  const heat =
+    0.16 +
+    (potential ? 0.34 + Math.min(0.87, potential / 50) : 0) +
+    burst * 1.7;
   const over = blue && burst > 0;
   if (time - lastFire > 1 / 30) {
     flames.update(time, heat, over);
