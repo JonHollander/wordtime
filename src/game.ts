@@ -12,7 +12,9 @@ export function points(dies: string) {
     factors[dies.length]
   );
 }
-const speeds = [6, 5, 4, 3.5, 3, 2.5, 2, 1.75, 1.5, 1.25];
+export const GRACE_SECONDS = 4;
+export const STEAM_COST = 8;
+const speeds = [10, 9, 8, 7.5, 7, 6.5, 6, 5.5, 5, 4.5];
 function mask(s: string) {
   let result = 0;
   for (const c of s) result |= 1 << (c.charCodeAt(0) - 65);
@@ -44,7 +46,7 @@ export class Run {
   count = 0;
   overdrives = 0;
   cooldown = new Map<string, number>();
-  interval = 6;
+  interval = speeds[0];
   constructor(lexicon: Lexicon) {
     this.lexicon = lexicon;
   }
@@ -120,7 +122,7 @@ export class Run {
   }
   advance(random = Math.random) {
     if (this.over || !this.count) return 0;
-    this.steam = Math.max(0, this.steam - 10);
+    this.steam = Math.max(0, this.steam - STEAM_COST);
     this.tick++;
     this.interval = speeds[this.level - 1];
     for (const [w, until] of this.cooldown)

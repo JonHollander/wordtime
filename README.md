@@ -13,11 +13,11 @@ Keep a clockwork engine running by feeding words to its furnace. Six reusable le
 Use Node 22.12+ and run `npm ci` then `npm run dev`. Sound is opt-in. The clock waits for the first accepted word.
 
 1. Tap or type **CAT**. Use any key as often as you like. Tap the furnace or press Enter to score five points and start the wheel.
-2. Try **CATS**, or stage **CA** and watch the cracking C. As P arrives, add **PE** and submit **CAPE** before the tray tips out. The blue Overdrive burst is worth 32 points.
+2. Try **CATS**, or stage **CA** and watch the cracking C. As P arrives, add **PE** and submit **CAPE** within four seconds. The blue Overdrive burst is worth 32 points.
 3. Keep pressure above zero. The brass arc measures time to the next tick. The red pointer advances toward the bonus release at twelve. Each 60 steam earned during a revolution banks a star. Stars are counted for now.
 4. Swipe across the tray or press Backspace to erase one ball. The Guide button or Space pauses the game. Esc closes the guide.
 
-The opening letters and the first two incoming dies are fixed for practice. Later exchanges vary. Every 150 points advances a speed level up to level ten. At zero pressure, choose Play again.
+The opening letters and the first two incoming dies are fixed for practice. Later exchanges vary. Each tick costs 8 steam. The wheel starts at 10 seconds per tick and speeds up every 150 points, reaching 4.5 seconds at level ten. At zero pressure, choose Play again.
 
 ## Vocabulary
 
@@ -31,4 +31,4 @@ The Blender Python scene generator is the source for repeatable bakes. **Save ma
 
 - `npm run build` checks types and builds the static site in dist.
 - `npm run portable` adds a self-contained dist/wordtime.html. Run it after the normal build.
-- `npm test` checks game rules and 3,000 exchanges, then runs Playwright against the dev server. Set FULL=1 to also test the one-minute idle loss and replay. Set URL to test a different server. Set CHROME to your Chromium binary or install Playwright Chromium. Screenshots land in test-results.
+- `npm test` checks game rules and 3,000 exchanges, then runs Playwright against the dev server. Set FULL=1 to also test the 130-second idle loss and replay. Set URL to test a different server. Set CHROME to your Chromium binary or install Playwright Chromium. Screenshots land in test-results.

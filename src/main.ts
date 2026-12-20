@@ -1,11 +1,13 @@
 /// <reference types="vite/client" />
 import "./style.css";
-import { Run, Lexicon, spelling } from "./game";
+import { Run, Lexicon, spelling, GRACE_SECONDS, STEAM_COST } from "./game";
 import words from "./words.txt?raw";
 import licenses from "../docs/dictionary-license.txt?raw";
 document.getElementById("licenses")!.textContent = licenses;
 const lexicon = new Lexicon(words);
 let game = new Run(lexicon);
+document.getElementById("cost")!.textContent = String(STEAM_COST);
+document.getElementById("window")!.textContent = String(GRACE_SECONDS);
 
 import {
   Application,
@@ -455,7 +457,7 @@ function tick() {
     return;
   }
   if (balls.some((b) => b.char === expired)) {
-    grace = Math.min(1.5, game.interval);
+    grace = GRACE_SECONDS;
     balls.forEach((b) => (b.fault.alpha = b.char === expired ? 1 : 0));
   }
   chime("break");
@@ -650,7 +652,7 @@ app.ticker.add((t) => {
   shift = Math.max(0, shift - dt);
   if (grace > 0) {
     grace = Math.max(0, grace - dt);
-    tray.rotation = 0.24 * (1 - grace / Math.min(1.5, game.interval));
+    tray.rotation = 0.24 * (1 - grace / GRACE_SECONDS);
     if (!grace) {
       chime("break");
       drop(false);

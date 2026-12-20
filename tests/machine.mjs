@@ -49,8 +49,11 @@ try {
   await page.waitForFunction(
     () => document.querySelector("#machine").dataset.letters === "PATRES",
     null,
-    { timeout: 14000 },
+    { timeout: 22000 },
   );
+  // Let the exchange finish and wait past the old 1.5-second cutoff.
+  await page.waitForTimeout(2100);
+  await check("CA");
   await page.keyboard.type("pe");
   await page.keyboard.press("Enter");
   await check("");
@@ -75,11 +78,11 @@ try {
   await page.waitForFunction(
     () => document.querySelector("#machine").dataset.word === "",
     null,
-    { timeout: 16000 },
+    { timeout: 26000 },
   );
-  assert.equal(await machine.getAttribute("data-steam"), "90");
+  assert.equal(await machine.getAttribute("data-steam"), "92");
   if (process.env.FULL) {
-    await page.waitForSelector("#results:visible", { timeout: 80000 });
+    await page.waitForSelector("#results:visible", { timeout: 165000 });
     assert.equal(await page.locator("#resume").isVisible(), false);
     await page.screenshot({ path: "test-results/end.png" });
     await page.tap("#replay");
